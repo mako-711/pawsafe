@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawSafe — Stray Animal Rescue Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== LANDING / LOGIN ===== -->
+<div class="auth-screen visible" id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <span class="emoji">🐾</span>
+      <h1>PawSafe</h1>
+      <p>Stray Animal Rescue Tracker</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      <button class="auth-tab" onclick="switchAuthTab('admin')">Admin</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+      <button class="btn-auth" onclick="doLogin()">🐾 Sign In</button>
+      <p class="auth-switch">No account? <span onclick="switchAuthTab('register')">Register here</span></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Your name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min 6 characters"></div>
+      <button class="btn-auth" onclick="doRegister()">🐾 Create Account</button>
+      <p class="auth-switch">Have an account? <span onclick="switchAuthTab('login')">Sign in</span></p>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="tab-admin" style="display:none">
+      <div class="form-group"><label>Admin Key</label><input type="password" id="admin-pass" placeholder="Enter admin password"></div>
+      <button class="btn-auth" style="background:#7a5c00" onclick="doAdminLogin()">🔐 Admin Login</button>
+      <p class="auth-switch" style="font-size:.78rem;margin-top:10px">Admin panel: full system control & user management</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🐾</div>
+      <div class="logo-title">PawSafe Rescue</div>
+      <div class="logo-sub">Animal Tracker System</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Overview</div>
+        <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span><span>Dashboard</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Emergency</div>
+        <button class="nav-item" id="emg-nav-btn" onclick="showPage('emergency',this)" style="color:#c0522e;font-weight:800"><span class="icon">🆘</span><span>Emergency SOS</span><span id="emg-nav-badge" style="display:none;margin-left:auto;background:#c0522e;color:white;border-radius:50px;padding:1px 7px;font-size:.7rem;font-weight:900">0</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Animals</div>
+        <button class="nav-item" onclick="showPage('animals',this)"><span class="icon">🐕</span><span>Animals</span></button>
+        <button class="nav-item" onclick="showPage('incidents',this)"><span class="icon">🚨</span><span>Incidents</span></button>
+        <button class="nav-item" onclick="showPage('locations',this)"><span class="icon">📍</span><span>Locations</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Care</div>
+        <button class="nav-item" onclick="showPage('health',this)"><span class="icon">🩺</span><span>Health Records</span></button>
+        <button class="nav-item" onclick="showPage('vaccinations',this)"><span class="icon">💉</span><span>Vaccinations</span></button>
+        <button class="nav-item" onclick="showPage('rescuers',this)"><span class="icon">🦺</span><span>Rescuers</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Shelter</div>
+        <button class="nav-item" onclick="showPage('shelters',this)"><span class="icon">🏠</span><span>Shelters</span></button>
+        <button class="nav-item" onclick="showPage('kennels',this)"><span class="icon">🔲</span><span>Kennels</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Adoption</div>
+        <button class="nav-item" onclick="showPage('adopters',this)"><span class="icon">❤️</span><span>Adopters</span></button>
+        <button class="nav-item" onclick="showPage('adoptions',this)"><span class="icon">🤝</span><span>Adoptions</span></button>
+        <button class="nav-item" onclick="showPage('followups',this)"><span class="icon">📝</span><span>Follow-Ups</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Community</div>
+        <button class="nav-item" onclick="showPage('lostfound',this)"><span class="icon">🔍</span><span>Lost &amp; Found</span><span id="lf-nav-badge" style="display:none;margin-left:auto;background:#4a8ab5;color:white;border-radius:50px;padding:1px 7px;font-size:.7rem;font-weight:900">0</span></button>
+        <button class="nav-item" onclick="showPage('reviews',this)"><span class="icon">⭐</span><span>Reviews</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">System</div>
+        <button class="nav-item" onclick="showPage('workflow',this)"><span class="icon">🔄</span><span>ERD &amp; Schema</span></button>
+        <button class="nav-item" id="admin-nav-btn" style="display:none" onclick="showPage('admin',this)"><span class="icon">🔐</span><span>Admin Panel</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <div>
+          <div class="user-name" id="user-name-display">User</div>
+          <div class="user-role" id="user-role-display">Member</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">← Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">📊 Dashboard</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div id="topbar-user-badge" style="font-size:.82rem;font-weight:600;color:var(--text-l)"></div>
+        <button class="notif-bell" id="notif-bell-btn" onclick="toggleNotifPanel()" title="Notifications">
+          🔔<span class="notif-badge hidden" id="notif-badge-count">0</span>
+        </button>
+        <button class="topbar-btn" id="topbar-add-btn" onclick="openAddModal()" style="display:none">+ Add Record</button>
+      </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notif-panel" id="notif-panel">
+      <div class="notif-panel-header">
+        <span class="notif-panel-title">🔔 Notifications</span>
+        <button class="btn btn-sm" style="background:var(--warm);color:var(--text-l)" onclick="markAllNotifRead()">Mark all read</button>
+      </div>
+      <div id="notif-list"><div style="padding:20px;text-align:center;color:var(--text-l);font-size:.85rem">No notifications yet</div></div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon green">🐕</div><div><div class="stat-val" id="stat-animals">0</div><div class="stat-lbl">Total Animals</div></div></div>
+        <div class="stat-card"><div class="stat-icon red">🚨</div><div><div class="stat-val" id="stat-incidents">0</div><div class="stat-lbl">Incidents</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🤝</div><div><div class="stat-val" id="stat-adoptions">0</div><div class="stat-lbl">Adoptions</div></div></div>
+        <div class="stat-card" style="border-color:#f5c0b0;background:#fffafa"><div class="stat-icon red">🆘</div><div><div class="stat-val" id="stat-emergencies" style="color:#c0522e">0</div><div class="stat-lbl" style="color:#c0522e">Active Emergencies</div></div></div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fff5f2,#fdecea);border:2px solid #f5c0b0;border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
+        <div>
+          <div style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1.05rem;color:#8a2020;margin-bottom:4px">🆘 Animal in Danger?</div>
+          <div style="font-size:.85rem;color:var(--text-l)">Report a stray animal that needs immediate rescue. Admin will be notified instantly.</div>
+        </div>
+        <button class="sos-btn" onclick="showPage('emergency', document.getElementById('emg-nav-btn'))">
+          <span class="sos-pulse"></span> Report Emergency
+        </button>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>📰 Recent Activity</h3>
+          <div id="activity-feed"></div>
+        </div>
+        <div class="dash-card">
+          <h3>📈 Quick Stats</h3>
+          <div class="quick-stat"><span>Sheltered Animals</span><span class="quick-stat-val" id="qs-sheltered">0</span></div>
+          <div class="quick-stat"><span>Adopted</span><span class="quick-stat-val" id="qs-adopted">0</span></div>
+          <div class="quick-stat"><span>Health Records</span><span class="quick-stat-val" id="qs-health">0</span></div>
+          <div class="quick-stat"><span>Vaccinations</span><span class="quick-stat-val" id="qs-vacc">0</span></div>
+          <div class="quick-stat"><span>Active Shelters</span><span class="quick-stat-val" id="qs-shelters">0</span></div>
+          <div class="quick-stat"><span>Pending Follow-Ups</span><span class="quick-stat-val" id="qs-followups">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ANIMALS ===== -->
+    <div class="page" id="page-animals">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🐕 Animals Registry</div><div class="section-sub">All registered stray animals</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="search-bar"><input type="text" placeholder="Search animals..." oninput="filterTable('animals-tbl',this.value)"></div>
+            <button class="btn btn-primary" onclick="openModal('animal-modal')">+ Add Animal</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="animals-tbl">
+            <thead><tr><th>ID</th><th>Photo</th><th>Name</th><th>Species</th><th>Breed</th><th>Age</th><th>Gender</th><th>Status</th><th>Microchip</th><th>Actions</th></tr></thead>
+            <tbody id="animals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INCIDENTS ===== -->
+    <div class="page" id="page-incidents">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🚨 Rescue Incidents</div><div class="section-sub">Field rescue reports</div></div>
+          <div style="display:flex;gap:8px">
+            <div class="search-bar"><input type="text" placeholder="Search..." oninput="filterTable('incidents-tbl',this.value)"></div>
+            <button class="btn btn-primary" onclick="openModal('incident-modal')">+ Add Incident</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="incidents-tbl">
+            <thead><tr><th>ID</th><th>Animal</th><th>Rescuer</th><th>Location</th><th>Date</th><th>Condition</th><th>Rescue Photos</th><th>Actions</th></tr></thead>
+            <tbody id="incidents-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOCATIONS ===== -->
+    <div class="page" id="page-locations">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">📍 Locations</div><div class="section-sub">Rescue locations registry</div></div>
+          <button class="btn btn-primary" onclick="openModal('location-modal')">+ Add Location</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="locations-tbl">
+            <thead><tr><th>ID</th><th>Area / Street</th><th>City</th><th>Latitude</th><th>Longitude</th><th>Actions</th></tr></thead>
+            <tbody id="locations-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HEALTH ===== -->
+    <div class="page" id="page-health">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🩺 Health Records</div><div class="section-sub">Medical history of animals</div></div>
+          <button class="btn btn-primary" onclick="openModal('health-modal')">+ Add Record</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="health-tbl">
+            <thead><tr><th>ID</th><th>Animal</th><th>Diagnosis</th><th>Treatment</th><th>Vet</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="health-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== VACCINATIONS ===== -->
+    <div class="page" id="page-vaccinations">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">💉 Vaccinations</div><div class="section-sub">Vaccination records</div></div>
+          <button class="btn btn-primary" onclick="openModal('vacc-modal')">+ Add Vaccination</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="vacc-tbl">
+            <thead><tr><th>ID</th><th>Animal</th><th>Vaccine</th><th>Date Given</th><th>Next Due</th><th>Vet</th><th>Actions</th></tr></thead>
+            <tbody id="vacc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESCUERS ===== -->
+    <div class="page" id="page-rescuers">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🦺 Rescuers</div><div class="section-sub">Field rescue team members</div></div>
+          <button class="btn btn-primary" onclick="openModal('rescuer-modal')">+ Add Rescuer</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="rescuers-tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Area</th><th>Status</th><th>Rescues</th><th>Actions</th></tr></thead>
+            <tbody id="rescuers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SHELTERS ===== -->
+    <div class="page" id="page-shelters">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🏠 Shelters</div><div class="section-sub">Animal shelter facilities</div></div>
+          <button class="btn btn-primary" onclick="openModal('shelter-modal')">+ Add Shelter</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="shelters-tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>City</th><th>Capacity</th><th>Current</th><th>Contact</th><th>Actions</th></tr></thead>
+            <tbody id="shelters-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== KENNELS ===== -->
+    <div class="page" id="page-kennels">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🔲 Kennels</div><div class="section-sub">Individual kennel units</div></div>
+          <button class="btn btn-primary" onclick="openModal('kennel-modal')">+ Add Kennel</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="kennels-tbl">
+            <thead><tr><th>ID</th><th>Kennel #</th><th>Shelter</th><th>Size</th><th>Status</th><th>Occupant</th><th>Actions</th></tr></thead>
+            <tbody id="kennels-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADOPTERS ===== -->
+    <div class="page" id="page-adopters">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">❤️ Adopters</div><div class="section-sub">Registered adopter profiles</div></div>
+          <button class="btn btn-primary" onclick="openModal('adopter-modal')">+ Add Adopter</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="adopters-tbl">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Status</th><th>Pet Photos</th><th>Actions</th></tr></thead>
+            <tbody id="adopters-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADOPTIONS ===== -->
+    <div class="page" id="page-adoptions">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">🤝 Adoptions</div><div class="section-sub">Adoption records</div></div>
+          <button class="btn btn-primary" onclick="openModal('adoption-modal')">+ Add Adoption</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="adoptions-tbl">
+            <thead><tr><th>ID</th><th>Animal</th><th>Adopter</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="adoptions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOLLOW-UPS ===== -->
+    <div class="page" id="page-followups">
+      <div class="section-card">
+        <div class="section-header">
+          <div><div class="section-title">📝 Follow-Ups</div><div class="section-sub">Post-adoption follow-up checks</div></div>
+          <button class="btn btn-primary" onclick="openModal('followup-modal')">+ Add Follow-Up</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="followups-tbl">
+            <thead><tr><th>ID</th><th>Adoption</th><th>Date</th><th>Outcome</th><th>Notes</th><th>Actions</th></tr></thead>
+            <tbody id="followups-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EMERGENCY ===== -->
+    <div class="page" id="page-emergency">
+      <div class="section-card" style="border-color:#f5c0b0;background:#fffafa;margin-bottom:22px">
+        <div class="section-header" style="border-color:#f5c0b0">
+          <div>
+            <div class="section-title" style="color:#8a2020">🆘 Report Emergency Rescue</div>
+            <div class="section-sub">Found a stray animal in danger? Report it here — admin gets notified immediately.</div>
+          </div>
+          <button class="sos-btn" onclick="openModal('sos-modal')"><span class="sos-pulse"></span> New SOS Report</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🚨 Active Emergencies</div>
+            <div class="section-sub">Pending &amp; in-progress emergency rescue requests</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <select id="emg-filter-status" onchange="renderEmergencies()" style="border:2px solid var(--border);border-radius:50px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:.84rem;background:var(--cream);color:var(--text);outline:none">
+              <option value="">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div id="emergency-cards" style="padding:16px"></div>
+      </div>
+      <div class="section-card" style="margin-top:0">
+        <div class="section-header">
+          <div><div class="section-title">✅ Resolved Emergencies</div><div class="section-sub">Completed rescue reports</div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="emg-resolved-tbl">
+            <thead><tr><th>ID</th><th>Animal Desc</th><th>Location</th><th>Reported By</th><th>Priority</th><th>Assigned To</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="emg-resolved-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOST & FOUND ===== -->
+    <div class="page" id="page-lostfound">
+      <div class="lf-admin-queue" id="lf-admin-queue" style="display:none">
+        <div class="lf-admin-queue-title">
+          ⏳ Pending Approval <span id="lf-pending-count" style="background:#f0d060;color:#7a5c00;border-radius:50px;padding:1px 10px;font-size:.78rem">0</span>
+        </div>
+        <div id="lf-queue-list"><p style="font-size:.85rem;color:var(--text-l)">No pending posts</p></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+        <div>
+          <h2 style="font-family:'Nunito',sans-serif;font-weight:900;font-size:1.3rem;color:var(--text)">🔍 Lost &amp; Found Board</h2>
+          <p style="font-size:.84rem;color:var(--text-l);margin-top:3px">Post your lost pet or report a found animal to help reunite families 🐾</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="background:#c0522e" onclick="openModal('lost-modal')">💔 Report Lost Pet</button>
+          <button class="btn btn-primary" style="background:#4a8ab5" onclick="openModal('found-modal')">💙 Report Found Animal</button>
+        </div>
+      </div>
+      <div class="lf-tabs">
+        <button class="lf-tab active" id="lf-tab-all" onclick="switchLFTab('all')">All Posts</button>
+        <button class="lf-tab" id="lf-tab-lost" onclick="switchLFTab('lost')">💔 Lost</button>
+        <button class="lf-tab" id="lf-tab-found" onclick="switchLFTab('found')">💙 Found</button>
+        <button class="lf-tab" id="lf-tab-reunited" onclick="switchLFTab('reunited')">🎉 Reunited</button>
+      </div>
+      <div class="lf-filter-bar">
+        <select id="lf-filter-species" onchange="renderLostFound()">
+          <option value="">All Species</option>
+          <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+        </select>
+        <input type="text" id="lf-search" placeholder="🔍 Search by name, area, color..." oninput="renderLostFound()" style="width:220px">
+      </div>
+      <div class="lf-board" id="lf-board"></div>
+    </div>
+
+    <!-- ===== REVIEWS ===== -->
+    <div class="page" id="page-reviews">
+      <div class="reviews-section">
+        <div class="write-review" id="write-review-box">
+          <h3>⭐ Write a Review</h3>
+          <div class="stars-input" id="star-input">
+            <button class="star-btn" data-star="1" onclick="setStar(1)">⭐</button>
+            <button class="star-btn" data-star="2" onclick="setStar(2)">⭐</button>
+            <button class="star-btn" data-star="3" onclick="setStar(3)">⭐</button>
+            <button class="star-btn" data-star="4" onclick="setStar(4)">⭐</button>
+            <button class="star-btn" data-star="5" onclick="setStar(5)">⭐</button>
+          </div>
+          <textarea class="review-textarea" id="review-text" placeholder="Share your experience with PawSafe Rescue..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px">
+            <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+          </div>
+        </div>
+        <div id="reviews-list"></div>
+      </div>
+    </div>
+
+    <!-- ===== WORKFLOW / ERD ===== -->
+    <div class="page" id="page-workflow">
+      <div class="erd-box">
+        <h2 style="font-family:'Nunito',sans-serif;font-weight:900;color:var(--sage-d);margin-bottom:16px">🔄 Database Schema (3NF)</h2>
+        <div class="schema-table">
+          <p style="margin-bottom:12px;color:var(--text-l);font-size:.88rem">All tables are normalized to Third Normal Form (3NF). Each table has a primary key, atomic attributes, and no transitive dependencies.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div style="background:#f5ede3;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sage-d)">Species</b><br><code>species_id</code> PK, <code>species_name</code></div>
+            <div style="background:#f5ede3;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sage-d)">RescuePhoto</b><br><code>photo_id</code> PK, <code>incident_id</code> FK, <code>image_data</code>, <code>filename</code>, <code>uploaded_at</code></div>
+            <div style="background:#ddf0ff;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sky)">Location</b><br><code>location_id</code> PK, <code>area</code>, <code>city</code>, <code>latitude</code>, <code>longitude</code></div>
+            <div style="background:#ddf0ff;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sky)">Animal</b><br><code>animal_id</code> PK, <code>name</code>, <code>age</code>, <code>gender</code>, <code>status</code>, <code>microchip</code>, <code>breed_id</code> FK, <code>photo_url</code></div>
+            <div style="background:#fef3e2;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a5a00">Rescuer</b><br><code>rescuer_id</code> PK, <code>name</code>, <code>phone</code>, <code>area</code>, <code>status</code>, <code>total_rescues</code></div>
+            <div style="background:#fef3e2;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a5a00">Incident</b><br><code>incident_id</code> PK, <code>animal_id</code> FK, <code>rescuer_id</code> FK, <code>location_id</code> FK, <code>date</code>, <code>condition</code></div>
+            <div style="background:#f5ede3;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sage-d)">Shelter</b><br><code>shelter_id</code> PK, <code>name</code>, <code>city</code>, <code>capacity</code>, <code>current_count</code>, <code>contact</code></div>
+            <div style="background:#f5ede3;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sage-d)">Kennel</b><br><code>kennel_id</code> PK, <code>kennel_number</code>, <code>shelter_id</code> FK, <code>size</code>, <code>status</code>, <code>animal_id</code> FK</div>
+            <div style="background:#fdecea;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a2020">HealthRecord</b><br><code>record_id</code> PK, <code>animal_id</code> FK, <code>diagnosis</code>, <code>treatment</code>, <code>vet_name</code>, <code>date</code>, <code>status</code></div>
+            <div style="background:#fdecea;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a2020">Vaccination</b><br><code>vacc_id</code> PK, <code>animal_id</code> FK, <code>vaccine_name</code>, <code>date_given</code>, <code>next_due</code>, <code>vet_name</code></div>
+            <div style="background:#ddf0ff;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sky)">Adopter</b><br><code>adopter_id</code> PK, <code>name</code>, <code>email</code>, <code>phone</code>, <code>city</code>, <code>status</code></div>
+            <div style="background:#ddf0ff;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sky)">Adoption</b><br><code>adoption_id</code> PK, <code>animal_id</code> FK, <code>adopter_id</code> FK, <code>date</code>, <code>status</code></div>
+            <div style="background:#fef3e2;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a5a00">FollowUp</b><br><code>followup_id</code> PK, <code>adoption_id</code> FK, <code>date</code>, <code>outcome</code>, <code>notes</code></div>
+            <div style="background:var(--warm);border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--brown)">Review</b><br><code>review_id</code> PK, <code>user_name</code>, <code>rating</code>, <code>text</code>, <code>date</code>, <code>likes</code></div>
+            <div style="background:#fff0f5;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#8a2060">LostFound</b><br><code>post_id</code> PK, <code>type</code>, <code>pet_name</code>, <code>species</code>, <code>breed</code>, <code>location</code>, <code>date</code>, <code>description</code>, <code>contact</code>, <code>photo_data</code>, <code>status</code>, <code>posted_at</code></div>
+            <div style="background:#fff3e0;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:#e65100">Emergency</b><br><code>emg_id</code> PK, <code>description</code>, <code>location</code>, <code>priority</code>, <code>species</code>, <code>contact</code>, <code>reported_by</code>, <code>status</code>, <code>assigned_to</code> FK Rescuer</div>
+            <div style="background:#ddf0ff;border-radius:12px;padding:14px"><b style="font-family:'Nunito',sans-serif;color:var(--sky)">AdopterPhoto</b><br><code>photo_id</code> PK, <code>adopter_id</code> FK, <code>type</code>, <code>image_data</code>, <code>caption</code>, <code>uploaded_at</code></div>
+          </div>
+        </div>
+      </div>
+      <div class="erd-box">
+        <h3 style="font-family:'Nunito',sans-serif;font-weight:800;color:var(--text);margin-bottom:12px">📊 Normalization Summary (1NF → 3NF)</h3>
+        <ul style="font-size:.88rem;line-height:2;padding-left:18px;color:var(--text)">
+          <li><b>1NF:</b> All attributes are atomic. Each table has a primary key. Photos stored in separate tables (RescuePhoto, AdopterPhoto) rather than as arrays within parent records.</li>
+          <li><b>2NF:</b> All non-key attributes are fully dependent on the entire primary key. Location separated from Incident; Photos separated from Incidents and Adopters.</li>
+          <li><b>3NF:</b> No transitive dependencies. Shelter separated from Kennel; Adopter separated from Adoption; Photo type is an attribute of AdopterPhoto, not Adopter.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN PANEL ===== -->
+    <div class="page" id="page-admin">
+      <div class="admin-section">
+        <div class="admin-title">🔐 Admin Panel — User Management</div>
+        <table class="user-list" id="admin-user-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="admin-user-tbody"></tbody>
+        </table>
+      </div>
+      <div class="admin-section">
+        <div class="admin-title">📊 System Data Overview</div>
+        <div id="admin-data-stats"></div>
+      </div>
+      <div class="admin-section" style="background:#fdecea;border-color:#f5c0b0">
+        <div class="admin-title" style="color:var(--rust)">⚠️ Danger Zone</div>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All System Data (Keep Users)</button>
+        <button class="btn btn-danger" style="margin-left:10px" onclick="resetToSeed()">🔄 Reset to Sample Data</button>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== MODALS ===== -->
+<!-- Animal Modal -->
+<div class="modal-overlay" id="animal-modal">
+  <div class="modal">
+    <div class="modal-title">🐕 Add Animal</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input type="text" id="a-name" placeholder="e.g. Max"></div>
+      <div class="form-group"><label>Age</label><input type="text" id="a-age" placeholder="e.g. 2 years"></div>
+      <div class="form-group"><label>Species</label>
+        <select id="a-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Breed</label><input type="text" id="a-breed" placeholder="e.g. Labrador"></div>
+      <div class="form-group"><label>Gender</label>
+        <select id="a-gender"><option>Male</option><option>Female</option><option>Unknown</option></select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="a-status"><option>Rescued</option><option>In Shelter</option><option>Adopted</option><option>Deceased</option></select>
+      </div>
+      <div class="form-group full"><label>Microchip #</label><input type="text" id="a-chip" placeholder="MC-XXXXX"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('animal-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAnimal()">Save Animal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Incident Modal -->
+<div class="modal-overlay" id="incident-modal">
+  <div class="modal">
+    <div class="modal-title">🚨 Add Incident</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Animal Name/ID</label><input type="text" id="inc-animal" placeholder="e.g. Max or #001"></div>
+      <div class="form-group"><label>Rescuer</label><input type="text" id="inc-rescuer" placeholder="Rescuer name"></div>
+      <div class="form-group"><label>Location</label><input type="text" id="inc-loc" placeholder="e.g. Ring Road"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="inc-date"></div>
+      <div class="form-group full"><label>Condition</label>
+        <select id="inc-cond"><option>Stable</option><option>Injured</option><option>Critical</option><option>Healthy</option></select>
+      </div>
+      <div class="form-group full">
+        <label>📸 Rescue Photos</label>
+        <div class="photo-upload-zone" onclick="document.getElementById('inc-photo-input').click()">
+          <input type="file" id="inc-photo-input" accept="image/*" multiple onchange="handleIncidentPhotoUpload(event)">
+          <div class="upload-icon">📷</div>
+          <p>Click to upload rescue photos (multiple allowed)</p>
+        </div>
+        <div id="inc-photo-preview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('incident-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIncident()">Save Incident</button>
+    </div>
+  </div>
+</div>
+
+<!-- Location Modal -->
+<div class="modal-overlay" id="location-modal">
+  <div class="modal">
+    <div class="modal-title">📍 Add Location</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Area / Street</label><input type="text" id="loc-area" placeholder="e.g. Ring Road"></div>
+      <div class="form-group"><label>City</label><input type="text" id="loc-city" placeholder="e.g. Peshawar"></div>
+      <div class="form-group"><label>Latitude</label><input type="text" id="loc-lat" placeholder="34.0000"></div>
+      <div class="form-group"><label>Longitude</label><input type="text" id="loc-lng" placeholder="71.0000"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('location-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('locations','loc','location-modal',['loc-area','loc-city','loc-lat','loc-lng'],['Area','City','Latitude','Longitude'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Health Modal -->
+<div class="modal-overlay" id="health-modal">
+  <div class="modal">
+    <div class="modal-title">🩺 Add Health Record</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Animal</label><input type="text" id="h-animal" placeholder="Animal name/ID"></div>
+      <div class="form-group"><label>Diagnosis</label><input type="text" id="h-diag" placeholder="e.g. Mange"></div>
+      <div class="form-group"><label>Treatment</label><input type="text" id="h-treat" placeholder="e.g. Medicated bath"></div>
+      <div class="form-group"><label>Vet Name</label><input type="text" id="h-vet" placeholder="Dr. Name"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="h-date"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="h-status"><option>Ongoing</option><option>Recovered</option><option>Critical</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('health-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('health','h','health-modal',['h-animal','h-diag','h-treat','h-vet','h-date','h-status'],['Animal','Diagnosis','Treatment','Vet','Date','Status'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vaccination Modal -->
+<div class="modal-overlay" id="vacc-modal">
+  <div class="modal">
+    <div class="modal-title">💉 Add Vaccination</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Animal</label><input type="text" id="v-animal" placeholder="Animal name/ID"></div>
+      <div class="form-group"><label>Vaccine Name</label><input type="text" id="v-vacc" placeholder="e.g. Rabies"></div>
+      <div class="form-group"><label>Date Given</label><input type="date" id="v-date"></div>
+      <div class="form-group"><label>Next Due</label><input type="date" id="v-next"></div>
+      <div class="form-group full"><label>Vet Name</label><input type="text" id="v-vet" placeholder="Dr. Name"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('vacc-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('vaccinations','v','vacc-modal',['v-animal','v-vacc','v-date','v-next','v-vet'],['Animal','Vaccine','Date Given','Next Due','Vet'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rescuer Modal -->
+<div class="modal-overlay" id="rescuer-modal">
+  <div class="modal">
+    <div class="modal-title">🦺 Add Rescuer</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input type="text" id="r-name" placeholder="Rescuer name"></div>
+      <div class="form-group"><label>Phone</label><input type="text" id="r-phone" placeholder="0300-XXXXXXX"></div>
+      <div class="form-group"><label>Area</label><input type="text" id="r-area" placeholder="e.g. Hayatabad"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="r-status"><option>Active</option><option>Inactive</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('rescuer-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('rescuers','r','rescuer-modal',['r-name','r-phone','r-area','r-status'],['Name','Phone','Area','Status'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shelter Modal -->
+<div class="modal-overlay" id="shelter-modal">
+  <div class="modal">
+    <div class="modal-title">🏠 Add Shelter</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Shelter Name</label><input type="text" id="sh-name" placeholder="e.g. PawSafe Peshawar"></div>
+      <div class="form-group"><label>City</label><input type="text" id="sh-city" placeholder="e.g. Peshawar"></div>
+      <div class="form-group"><label>Capacity</label><input type="number" id="sh-cap" placeholder="e.g. 50"></div>
+      <div class="form-group"><label>Current Count</label><input type="number" id="sh-curr" placeholder="e.g. 32"></div>
+      <div class="form-group full"><label>Contact</label><input type="text" id="sh-contact" placeholder="Phone or email"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('shelter-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('shelters','sh','shelter-modal',['sh-name','sh-city','sh-cap','sh-curr','sh-contact'],['Name','City','Capacity','Current','Contact'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kennel Modal -->
+<div class="modal-overlay" id="kennel-modal">
+  <div class="modal">
+    <div class="modal-title">🔲 Add Kennel</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Kennel #</label><input type="text" id="k-num" placeholder="e.g. K-01"></div>
+      <div class="form-group"><label>Shelter</label><input type="text" id="k-shelter" placeholder="Shelter name"></div>
+      <div class="form-group"><label>Size</label>
+        <select id="k-size"><option>Small</option><option>Medium</option><option>Large</option></select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="k-status"><option>Vacant</option><option>Occupied</option><option>Under Maintenance</option></select>
+      </div>
+      <div class="form-group full"><label>Occupant Animal</label><input type="text" id="k-animal" placeholder="Animal name or leave blank"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('kennel-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('kennels','k','kennel-modal',['k-num','k-shelter','k-size','k-status','k-animal'],['Kennel#','Shelter','Size','Status','Occupant'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Adopter Modal -->
+<div class="modal-overlay" id="adopter-modal">
+  <div class="modal">
+    <div class="modal-title">❤️ Add Adopter</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input type="text" id="ad-name" placeholder="Adopter name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="ad-email" placeholder="email@example.com"></div>
+      <div class="form-group"><label>Phone</label><input type="text" id="ad-phone" placeholder="0300-XXXXXXX"></div>
+      <div class="form-group"><label>City</label><input type="text" id="ad-city" placeholder="e.g. Peshawar"></div>
+      <div class="form-group full"><label>Status</label>
+        <select id="ad-status"><option>Approved</option><option>Pending</option><option>Rejected</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('adopter-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('adopters','ad','adopter-modal',['ad-name','ad-email','ad-phone','ad-city','ad-status'],['Name','Email','Phone','City','Status'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Adoption Modal -->
+<div class="modal-overlay" id="adoption-modal">
+  <div class="modal">
+    <div class="modal-title">🤝 Add Adoption</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Animal</label><input type="text" id="adn-animal" placeholder="Animal name/ID"></div>
+      <div class="form-group"><label>Adopter</label><input type="text" id="adn-adopter" placeholder="Adopter name/ID"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="adn-date"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="adn-status"><option>Completed</option><option>Pending</option><option>Cancelled</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('adoption-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('adoptions','adn','adoption-modal',['adn-animal','adn-adopter','adn-date','adn-status'],['Animal','Adopter','Date','Status'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Follow-Up Modal -->
+<div class="modal-overlay" id="followup-modal">
+  <div class="modal">
+    <div class="modal-title">📝 Add Follow-Up</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Adoption ID</label><input type="text" id="f-adoption" placeholder="e.g. #A01"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="form-group"><label>Outcome</label>
+        <select id="f-outcome"><option>Good</option><option>Concern Raised</option><option>No Response</option></select>
+      </div>
+      <div class="form-group full"><label>Notes</label><textarea id="f-notes" style="border:2px solid var(--border);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;width:100%;min-height:70px;outline:none;background:var(--cream);color:var(--text)" placeholder="Follow-up notes..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('followup-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGeneric('followups','f','followup-modal',['f-adoption','f-date','f-outcome','f-notes'],['Adoption','Date','Outcome','Notes'])">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Viewer Modal -->
+<div class="modal-overlay" id="photo-viewer-modal">
+  <div class="modal" style="width:680px">
+    <div class="modal-title" id="photo-viewer-title">📸 Photos</div>
+    <div id="photo-viewer-content"></div>
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn btn-danger" onclick="closeModal('photo-viewer-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Adoption Photo Modal -->
+<div class="modal-overlay" id="adoption-photo-modal">
+  <div class="modal">
+    <div class="modal-title" id="adoption-photo-modal-title">📸 Add Pet Photo</div>
+    <input type="hidden" id="adoption-photo-adopter-id">
+    <div class="photo-type-tabs">
+      <button class="photo-type-tab active" onclick="selectAdoptionPhotoType('adoption_day',this)" id="tab-adoption-day">🤝 Adoption Day</button>
+      <button class="photo-type-tab" onclick="selectAdoptionPhotoType('week_update',this)" id="tab-week-update">🌟 Week 1–2 Update</button>
+    </div>
+    <input type="hidden" id="adoption-photo-type" value="adoption_day">
+    <div class="form-group"><label>Caption (optional)</label><input type="text" id="adoption-photo-caption" placeholder="e.g. First day home!"></div>
+    <div class="photo-upload-zone" onclick="document.getElementById('adoption-photo-file').click()">
+      <input type="file" id="adoption-photo-file" accept="image/*" onchange="previewAdoptionPhoto(event)">
+      <div class="upload-icon" id="adoption-photo-upload-icon">📷</div>
+      <p id="adoption-photo-upload-text">Click to choose a photo</p>
+    </div>
+    <div id="adoption-photo-preview-box" style="margin-top:12px;display:none">
+      <img id="adoption-photo-preview-img" style="width:100%;border-radius:12px;max-height:220px;object-fit:cover">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('adoption-photo-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAdoptionPhoto()">💾 Save Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Lost Pet Modal -->
+<div class="modal-overlay" id="lost-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:#8a2020">💔 Report Lost Pet</div>
+    <div style="background:#fff5f2;border:1.5px solid #f5c0b0;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:.84rem;color:#8a2020;font-weight:600">Admin will review and publish your post to the board so everyone can help find your pet.</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Pet's Name</label><input type="text" id="lp-name" placeholder="e.g. Milo"></div>
+      <div class="form-group"><label>Species</label>
+        <select id="lp-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Breed / Color</label><input type="text" id="lp-breed" placeholder="e.g. White Persian cat"></div>
+      <div class="form-group"><label>Date Lost</label><input type="date" id="lp-date"></div>
+      <div class="form-group full"><label>Last Seen Location</label><input type="text" id="lp-location" placeholder="e.g. Hayatabad Phase 4, Peshawar"></div>
+      <div class="form-group full"><label>Description</label>
+        <textarea id="lp-desc" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);resize:vertical;min-height:72px;outline:none" placeholder="Any special markings, collar color, behaviour, microchip info..."></textarea>
+      </div>
+      <div class="form-group"><label>Your Name</label><input type="text" id="lp-owner" placeholder="Owner's name"></div>
+      <div class="form-group"><label>Contact Number</label><input type="text" id="lp-contact" placeholder="0300-XXXXXXX"></div>
+      <div class="form-group full">
+        <label>📸 Pet Photo</label>
+        <div class="photo-upload-zone" onclick="document.getElementById('lp-photo-input').click()">
+          <input type="file" id="lp-photo-input" accept="image/*" onchange="previewLFPhoto(event,'lp-preview')">
+          <div class="upload-icon">📷</div>
+          <p>Click to upload a clear photo of your pet</p>
+        </div>
+        <img id="lp-preview" src="" alt="" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:12px;margin-top:10px;border:2px solid var(--border)">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('lost-modal')">Cancel</button>
+      <button class="btn btn-primary" style="background:#c0522e" onclick="submitLostPet()">💔 Submit Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Found Animal Modal -->
+<div class="modal-overlay" id="found-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:#1a5c8a">💙 Report Found Animal</div>
+    <div style="background:#f0f8ff;border:1.5px solid #b0d4f0;border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:.84rem;color:#1a5c8a;font-weight:600">Found a stray? Upload a photo and details so the owner can find their pet!</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Animal Name (if known)</label><input type="text" id="fp-name" placeholder="e.g. Unknown / Brownie"></div>
+      <div class="form-group"><label>Species</label>
+        <select id="fp-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Breed / Color</label><input type="text" id="fp-breed" placeholder="e.g. Brown tabby cat"></div>
+      <div class="form-group"><label>Date Found</label><input type="date" id="fp-date"></div>
+      <div class="form-group full"><label>Found At Location</label><input type="text" id="fp-location" placeholder="e.g. University Road near Gate 2"></div>
+      <div class="form-group full"><label>Description</label>
+        <textarea id="fp-desc" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);resize:vertical;min-height:72px;outline:none" placeholder="Condition of the animal, collar, markings, behaviour..."></textarea>
+      </div>
+      <div class="form-group"><label>Your Name</label><input type="text" id="fp-finder" placeholder="Your name"></div>
+      <div class="form-group"><label>Contact Number</label><input type="text" id="fp-contact" placeholder="0300-XXXXXXX"></div>
+      <div class="form-group full">
+        <label>📸 Animal Photo</label>
+        <div class="photo-upload-zone" onclick="document.getElementById('fp-photo-input').click()">
+          <input type="file" id="fp-photo-input" accept="image/*" onchange="previewLFPhoto(event,'fp-preview')">
+          <div class="upload-icon">📷</div>
+          <p>Upload a clear photo to help identify the animal</p>
+        </div>
+        <img id="fp-preview" src="" alt="" style="display:none;width:100%;max-height:160px;object-fit:cover;border-radius:12px;margin-top:10px;border:2px solid var(--border)">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('found-modal')">Cancel</button>
+      <button class="btn btn-primary" style="background:#4a8ab5" onclick="submitFoundAnimal()">💙 Submit Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOS Report Modal -->
+<div class="modal-overlay" id="sos-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:#8a2020">🆘 Emergency SOS Report</div>
+    <div style="background:#fff5f2;border:1.5px solid #f5c0b0;border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:.85rem;color:#8a2020;font-weight:600">
+      ⚠️ Use this for animals in immediate danger. Admin will be notified instantly.
+    </div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Animal Description</label>
+        <input type="text" id="sos-desc" placeholder="e.g. Injured brown dog, bleeding from leg">
+      </div>
+      <div class="form-group"><label>Location / Area</label>
+        <input type="text" id="sos-loc" placeholder="e.g. Ring Road near Peshawar University">
+      </div>
+      <div class="form-group"><label>Priority Level</label>
+        <select id="sos-priority">
+          <option value="Critical">🔴 Critical — Life threatening</option>
+          <option value="High">🟠 High — Seriously injured</option>
+          <option value="Medium">🟡 Medium — Needs help soon</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Animal Species</label>
+        <select id="sos-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Your Contact Number</label>
+        <input type="text" id="sos-contact" placeholder="0300-XXXXXXX (optional)">
+      </div>
+      <div class="form-group full"><label>Additional Notes</label>
+        <textarea id="sos-notes" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);resize:vertical;min-height:70px;outline:none" placeholder="Any extra details about the animal or situation..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('sos-modal')">Cancel</button>
+      <button class="sos-btn" style="border-radius:50px;padding:9px 22px;font-size:.88rem" onclick="submitSOS()"><span class="sos-pulse"></span> Submit Emergency</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dispatch Modal -->
+<div class="modal-overlay" id="dispatch-modal">
+  <div class="modal">
+    <div class="modal-title">🦺 Dispatch Rescuer</div>
+    <input type="hidden" id="dispatch-emg-id">
+    <div style="background:var(--sage-l);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.85rem;color:var(--sage-d);font-weight:600" id="dispatch-emg-info"></div>
+    <div class="form-group">
+      <label>Assign Rescuer</label>
+      <select id="dispatch-rescuer" class="emg-dispatch-select" style="width:100%">
+        <option value="">— Select a rescuer —</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Dispatch Note (optional)</label>
+      <textarea id="dispatch-note" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);resize:vertical;min-height:60px;outline:none" placeholder="Instructions for the rescuer..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" onclick="closeModal('dispatch-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmDispatch()">🦺 Dispatch Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
